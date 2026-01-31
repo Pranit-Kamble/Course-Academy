@@ -1,0 +1,5 @@
+package com.fi.Academy.entity;
+
+public class GoogleLoginRequest {
+
+}

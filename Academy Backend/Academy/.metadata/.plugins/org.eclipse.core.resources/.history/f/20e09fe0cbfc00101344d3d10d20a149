@@ -1,0 +1,63 @@
+package com.fi.Academy.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fi.Academy.entity.CartItem;
+import com.fi.Academy.entity.Course;
+import com.fi.Academy.entity.User;
+import com.fi.Academy.repository.CartRepository;
+import com.fi.Academy.repository.CourseRepository;
+
+@RestController
+@RequestMapping("/cart")
+public class CartController {
+
+    @Autowired
+    private CartRepository cartRepo;
+
+    @Autowired
+    private CourseRepository courseRepo;
+
+    @PostMapping("/{userId}/{courseId}")
+    public ResponseEntity<?> addToCart(
+            @PathVariable Long userId,
+            @PathVariable Long courseId) {
+
+        if (cartRepo.existsByUserIdAndCourseId(userId, courseId)) {
+            return ResponseEntity.badRequest().body("Already in cart");
+        }
+
+        cartRepo.save(new CartItem(userId, courseId));
+        return ResponseEntity.ok("Added to cart");
+    }
+
+    @GetMapping("/{userId}")
+    public List<Course> viewCart(@PathVariable Long userId) {
+
+        List<CartItem> items = cartRepo.findByUserId(userId);
+
+        List<Long> courseIds = items.stream()
+                .map(CartItem::getCourseId)
+                .toList();
+
+        return courseRepo.findAllById(courseIds);
+    }
+
+    @DeleteMapping("/{userId}/{courseId}")
+    public ResponseEntity<?> removeFromCart(
+            @PathVariable Long userId,
+            @PathVariable Long courseId) {
+
+        cartRepo.deleteByUserIdAndCourseId(userId, courseId);
+        return ResponseEntity.ok("Removed from cart");
+    }
+}

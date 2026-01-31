@@ -1,0 +1,69 @@
+package com.fi.Academy.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import com.fi.Academy.entity.CartItem;
+import com.fi.Academy.entity.Course;
+import com.fi.Academy.entity.User;
+import com.fi.Academy.repository.CartRepository;
+import com.fi.Academy.repository.CourseRepository;
+
+@Repository
+public class CartController {
+	
+	@Autowired
+	private CartRepository cartRepo;
+	
+	@Autowired
+	private CourseRepository courseRepo;
+
+	@PostMapping("/cart/{courseId}")
+	public ResponseEntity<?> addToCart(
+	        @PathVariable Long courseId,
+	        @AuthenticationPrincipal User user) {
+	    if (cartRepo.existsByUserIdAndCourseId(
+	            user.getId(), courseId)) {	    	
+	    	System.out.println(courseId);
+	        return ResponseEntity.badRequest().body("Already in cart");
+	    }
+
+	    cartRepo.save(new CartItem(user.getId(), courseId));
+	    return ResponseEntity.ok("Added to cart");
+	}
+	
+	@GetMapping("/cart")
+	public List<Course> viewCart(@AuthenticationPrincipal User user) {
+
+	    List<CartItem> items =
+	            cartRepo.findByUserId(user.getId());
+
+	    List<Long> courseIds = items.stream()
+	            .map(CartItem::getCourseId)
+	            .toList();
+
+	    return courseRepo.findAllById(courseIds);
+	}
+	
+	@DeleteMapping("/cart/{courseId}")
+	public ResponseEntity<?> removeFromCart(
+	        @PathVariable Long courseId,
+	        @AuthenticationPrincipal User user) {
+
+	    cartRepo.deleteByUserIdAndCourseId(
+	            user.getId(), courseId);
+
+	    return ResponseEntity.ok("Removed from cart");
+	}
+
+
+
+}

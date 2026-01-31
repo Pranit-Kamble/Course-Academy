@@ -1,0 +1,5 @@
+package com.fi.Academy.filter;
+
+public class JwtFilter {
+
+}

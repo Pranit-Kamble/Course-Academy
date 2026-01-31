@@ -1,0 +1,5 @@
+package com.fi.Academy.sercurity;
+
+public class CorsConfig {
+
+}

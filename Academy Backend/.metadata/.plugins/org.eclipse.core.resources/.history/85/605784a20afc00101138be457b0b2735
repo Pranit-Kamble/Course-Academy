@@ -1,0 +1,5 @@
+package com.fi.Academy.repository;
+
+public interface PurchaseRepository {
+
+}

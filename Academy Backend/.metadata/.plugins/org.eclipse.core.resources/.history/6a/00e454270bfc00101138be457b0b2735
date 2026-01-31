@@ -1,0 +1,5 @@
+package com.fi.Academy.utility;
+
+public class JwtUtility {
+
+}

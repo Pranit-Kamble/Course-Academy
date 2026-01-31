@@ -1,0 +1,34 @@
+package com.fi.Academy.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import com.fi.Academy.entity.CartItem;
+import com.fi.Academy.entity.User;
+import com.fi.Academy.repository.CartRepository;
+
+@Repository
+public class CartController {
+	
+	@Autowired
+	private CartRepository cartRepo;
+
+	@PostMapping("/cart/{courseId}")
+	public ResponseEntity<?> addToCart(
+	        @PathVariable Long courseId,
+	        @AuthenticationPrincipal User user) {
+
+	    if (cartRepo.existsByUserIdAndCourseId(
+	            user.getId(), courseId)) {
+	        return ResponseEntity.badRequest().body("Already in cart");
+	    }
+
+	    cartRepo.save(new CartItem(user.getId(), courseId));
+	    return ResponseEntity.ok("Added to cart");
+	}
+
+}

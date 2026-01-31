@@ -1,0 +1,21 @@
+package com.fi.Academy.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.fi.Academy.entity.CartItem;
+
+import jakarta.transaction.Transactional;
+
+public interface CartRepository extends JpaRepository<CartItem, Long> {
+
+    List<CartItem> findByUserId(Long userId);
+
+    boolean existsByUserIdAndCourseId(Long userId, Long courseId);
+
+    @Transactional
+    void deleteByUserIdAndCourseId(Long userId, Long courseId);
+
+    void deleteByUserId(Long userId);
+}
